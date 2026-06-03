@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>피크민 시리즈 분석 보고서 | KRDS Visual Report</title>
+
+  <!-- English: Google Sans Flex 우선 연결 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,400..900&display=swap" rel="stylesheet">
+
+  <style>
+    /* Korean: 프리텐다드 Noonnu 웹폰트 연결 */
+    @font-face {
+      font-family: 'Pretendard';
+      src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/pretendard@1.0/Pretendard-Regular.woff2') format('woff2');
+      font-weight: 400;
+      font-display: swap;
+      unicode-range: U+AC00-D7A3, U+1100-11FF, U+3130-318F, U+0030-0039, U+0020-007E;
+    }
+    @font-face {
+      font-family: 'Pretendard';
+      src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/pretendard@1.0/Pretendard-Medium.woff2') format('woff2');
+      font-weight: 500;
+      font-display: swap;
+      unicode-range: U+AC00-D7A3, U+1100-11FF, U+3130-318F, U+0030-0039, U+0020-007E;
+    }
+    @font-face {
+      font-family: 'Pretendard';
+      src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/pretendard@1.0/Pretendard-SemiBold.woff2') format('woff2');
+      font-weight: 600;
+      font-display: swap;
+      unicode-range: U+AC00-D7A3, U+1100-11FF, U+3130-318F, U+0030-0039, U+0020-007E;
+    }
+    @font-face {
+      font-family: 'Pretendard';
+      src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/pretendard@1.0/Pretendard-Bold.woff2') format('woff2');
+      font-weight: 700;
+      font-display: swap;
+      unicode-range: U+AC00-D7A3, U+1100-11FF, U+3130-318F, U+0030-0039, U+0020-007E;
+    }
+    @font-face {
+      font-family: 'Pretendard';
+      src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/pretendard@1.0/Pretendard-ExtraBold.woff2') format('woff2');
+      font-weight: 800;
+      font-display: swap;
+      unicode-range: U+AC00-D7A3, U+1100-11FF, U+3130-318F, U+0030-0039, U+0020-007E;
+    }
+    @font-face {
+      font-family: 'Pretendard';
+      src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/pretendard@1.0/Pretendard-Black.woff2') format('woff2');
+      font-weight: 900;
+      font-display: swap;
+      unicode-range: U+AC00-D7A3, U+1100-11FF, U+3130-318F, U+0030-0039, U+0020-007E;
+    }
+
+    :root {
+      --krds-primary: #246BEB;
+      --krds-primary-strong: #003675;
+      --krds-primary-soft: #EAF2FF;
+      --krds-secondary: #1D56BC;
+      --krds-text: #1D1D1D;
+      --krds-subtext: #555555;
+      --krds-muted: #717171;
+      --krds-line: #D8D8D8;
+      --krds-bg: #F4F5F7;
+      --krds-surface: #FFFFFF;
+      --krds-success: #228738;
+      --krds-warning: #B15C00;
+      --krds-danger: #D63D3D;
+      --krds-radius-lg: 24px;
+      --krds-radius-md: 16px;
+      --krds-shadow: 0 12px 28px rgba(0, 0, 0, 0.08);
+      --font-ko: 'Pretendard';
+      --font-en: 'Google Sans Flex';
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--krds-text);
+      background:
+        radial-gradient(circle at 10% 8%, rgba(36,107,235,0.10), transparent 26%),
+        radial-gradient(circle at 88% 6%, rgba(34,135,56,0.08), transparent 24%),
+        linear-gradient(180deg, #FFFFFF 0%, var(--krds-bg) 42%, #F8F9FB 100%);
+      font-family: var(--font-ko), sans-serif;
+      word-break: keep-all;
+      letter-spacing: -0.012em;
+    }
+    .en, :lang(en) {
+      font-family: var(--font-en), sans-serif;
+      letter-spacing: -0.015em;
+      word-break: normal;
+    }
+    a { color: inherit; }
+    .skip-link {
+      position: absolute;
+      left: 16px;
+      top: -44px;
+      z-index: 999;
+      background: var(--krds-primary);
+      color: white;
+      padding: 10px 14px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 700;
+    }
+    .skip-link:focus { top: 16px; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      border-bottom: 1px solid rgba(216,216,216,0.78);
+      background: rgba(255,255,255,0.82);
+      backdrop-filter: blur(14px);
+    }
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 900;
+      color: var(--krds-primary-strong);
+      text-decoration: none;
+    }
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      background: var(--krds-primary);
+      color: white;
+      font-size: 18px;
+    }
+    nav { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+    nav a {
+      padding: 9px 12px;
+      border-radius: 999px;
+      text-decoration: none;
+      color: var(--krds-subtext);
+      font-size: 14px;
+      font-weight: 700;
+    }
+    nav a:hover, nav a:focus {
+      background: var(--krds-primary-soft);
+      color: var(--krds-primary-strong);
+      outline: none;
+    }
+    header { padding: 74px 24px 40px; }
+    .hero {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(320px, 0.92fr);
+      gap: 36px;
+      align-items: stretch;
+    }
+    .hero-copy { padding: 10px 0; }
+    .eyebrow {
+      display: inline-flex;
+      gap: 9px;
+      align-items: center;
+      min-height: 36px;
+      padding: 7px 13px;
+      border: 1px solid #BBD3FF;
+      border-radius: 999px;
+      background: var(--krds-primary-soft);
+      color: var(--krds-primary-strong);
+      font-weight: 800;
+      font-size: 14px;
+    }
+    h1 {
+      margin: 24px 0 18px;
+      font-size: clamp(38px, 5.4vw, 72px);
+      line-height: 1.03;
+      letter-spacing: -0.06em;
+      color: var(--krds-text);
+    }
+    .hero p {
+      margin: 0 0 28px;
+      max-width: 710px;
+      color: var(--krds-subtext);
+      font-size: clamp(16px, 1.55vw, 20px);
+      line-height: 1.78;
+    }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+    .button {
+      min-height: 48px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 18px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      font-weight: 800;
+      text-decoration: none;
+    }
+    .button.primary { background: var(--krds-primary); color: white; }
+    .button.secondary { background: white; color: var(--krds-primary-strong); border-color: #BBD3FF; }
+    .hero-panel {
+      background: var(--krds-surface);
+      border: 1px solid var(--krds-line);
+      border-radius: var(--krds-radius-lg);
+      box-shadow: var(--krds-shadow);
+      padding: 26px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-panel::before {
+      content: "";
+      position: absolute;
+      right: -70px;
+      top: -80px;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: rgba(36,107,235,0.08);
+    }
+    .stat-grid { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .stat {
+      min-height: 124px;
+      padding: 18px;
+      border: 1px solid var(--krds-line);
+      border-radius: 18px;
+      background: #FFFFFF;
+    }
+    .stat strong {
+      display: block;
+      color: var(--krds-primary-strong);
+      font-size: 34px;
+      line-height: 1;
+      letter-spacing: -0.035em;
+      font-weight: 900;
+    }
+    .stat span {
+      display: block;
+      margin-top: 11px;
+      color: var(--krds-subtext);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+    main { max-width: 1180px; margin: 0 auto; padding: 0 24px 78px; }
+    section { scroll-margin-top: 86px; margin-top: 36px; }
+    .section-title {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 18px;
+    }
+    .section-title h2 {
+      margin: 0;
+      font-size: clamp(27px, 3vw, 42px);
+      line-height: 1.18;
+      letter-spacing: -0.05em;
+    }
+    .section-title p { margin: 0; max-width: 520px; color: var(--krds-subtext); line-height: 1.65; }
+    .grid { display: grid; gap: 18px; }
+    .grid.three { grid-template-columns: repeat(3, 1fr); }
+    .grid.two { grid-template-columns: repeat(2, 1fr); }
+    .card {
+      border-radius: var(--krds-radius-lg);
+      background: var(--krds-surface);
+      border: 1px solid var(--krds-line);
+      box-shadow: var(--krds-shadow);
+      padding: 26px;
+    }
+    .card h3 { margin: 0 0 12px; font-size: 22px; letter-spacing: -0.035em; line-height: 1.3; }
+    .card p, .card li { color: var(--krds-subtext); line-height: 1.72; }
+    .card ul { margin: 10px 0 0; padding-left: 20px; }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 32px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--krds-primary-soft);
+      color: var(--krds-primary-strong);
+      font-size: 13px;
+      font-weight: 900;
+      margin-bottom: 16px;
+    }
+    .canvas-card { padding: 22px; }
+    canvas {
+      width: 100%;
+      display: block;
+      border: 1px solid var(--krds-line);
+      border-radius: 18px;
+      background: linear-gradient(180deg, #FFFFFF, #F8FAFF);
+    }
+    .legend { display: flex; flex-wrap: wrap; gap: 10px 14px; margin-top: 14px; color: var(--krds-subtext); font-size: 14px; }
+    .legend span { display: inline-flex; align-items: center; gap: 7px; }
+    .dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+    .timeline-note { margin-top: 12px; color: var(--krds-muted); line-height: 1.58; font-size: 14px; }
+    .pikmin-types { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-top: 4px; }
+    .type {
+      border: 1px solid var(--krds-line);
+      border-radius: 18px;
+      background: #FFFFFF;
+      padding: 18px 14px;
+      text-align: center;
+      min-height: 132px;
+    }
+    .type .emoji { display: block; margin-bottom: 8px; font-size: 32px; }
+    .type strong { display: block; margin-bottom: 6px; font-size: 16px; font-weight: 900; }
+    .type small { display: block; color: var(--krds-subtext); line-height: 1.48; }
+    .guide { display: grid; grid-template-columns: 1.18fr 1fr 1fr; gap: 16px; }
+    .guide-item { position: relative; overflow: hidden; }
+    .guide-item::after {
+      content: "";
+      position: absolute;
+      right: -48px;
+      bottom: -58px;
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      background: rgba(36,107,235,0.06);
+    }
+    .rank { margin-bottom: 10px; color: var(--krds-primary-strong); font-size: 13px; font-weight: 900; }
+    .conclusion {
+      border-radius: 28px;
+      padding: 34px;
+      color: white;
+      background:
+        radial-gradient(circle at 12% 16%, rgba(255,255,255,0.16), transparent 28%),
+        linear-gradient(135deg, var(--krds-primary-strong), var(--krds-primary));
+      box-shadow: var(--krds-shadow);
+    }
+    .conclusion h2 { margin: 0 0 12px; font-size: clamp(28px, 3vw, 42px); letter-spacing: -0.05em; }
+    .conclusion p { margin: 0; color: rgba(255,255,255,0.86); line-height: 1.78; max-width: 920px; }
+    .conclusion-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 22px; }
+    .conclusion-item { padding: 18px; border-radius: 18px; border: 1px solid rgba(255,255,255,0.22); background: rgba(255,255,255,0.12); }
+    .conclusion-item strong { display: block; margin-bottom: 8px; font-size: 18px; }
+    .conclusion-item span { display: block; color: rgba(255,255,255,0.78); font-size: 14px; line-height: 1.58; }
+    footer { padding: 28px 24px 42px; text-align: center; color: var(--krds-muted); font-size: 13px; }
+    @media (max-width: 900px) {
+      .topbar-inner { align-items: flex-start; flex-direction: column; }
+      nav { justify-content: flex-start; }
+      .hero, .grid.three, .grid.two, .guide, .conclusion-grid { grid-template-columns: 1fr; }
+      .pikmin-types { grid-template-columns: repeat(2, 1fr); }
+      .section-title { align-items: flex-start; flex-direction: column; }
+    }
+    @media (max-width: 560px) {
+      header { padding-top: 48px; }
+      .topbar-inner, main, header, footer { padding-left: 18px; padding-right: 18px; }
+      .hero-panel, .card, .conclusion { padding: 20px; }
+      .stat-grid { grid-template-columns: 1fr; }
+      .pikmin-types { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+
+<body>
+  <a class="skip-link" href="#main">본문 바로가기</a>
+
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#">
+        <span class="brand-mark">🌱</span>
+        <span>피크민 분석 보고서</span>
+      </a>
+      <nav aria-label="페이지 섹션 이동">
+        <a href="#history">출시 역사</a>
+        <a href="#value">핵심 매력</a>
+        <a href="#bloom"><span class="en" lang="en">Bloom</span> 트렌드</a>
+        <a href="#guide">입문 가이드</a>
+      </nav>
+    </div>
+  </div>
+
+  <header>
+    <div class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="en" lang="en">Nintendo IP Visual Report</span></div>
+        <h1>피크민 시리즈<br />분석 대시보드</h1>
+        <p>
+          피크민은 정원 속 작은 생명체를 지휘하는 실시간 전략·퍼즐 액션
+          <span class="en" lang="en">IP</span>입니다.
+          본 페이지는 시리즈의 출시 흐름, 핵심 매력, 피크민 블룸의 역주행 요인,
+          신규 유저 입문 가이드를 <span class="en" lang="en">KRDS</span> 기준의 명확한 정보 구조로 재구성했습니다.
+        </p>
+        <div class="hero-actions">
+          <a class="button primary" href="#history">시각화 보기</a>
+          <a class="button secondary" href="#guide">입문작 확인</a>
+        </div>
+      </div>
+
+      <aside class="hero-panel" aria-label="주요 지표">
+        <div class="stat-grid">
+          <div class="stat"><strong class="en" lang="en">2001</strong><span>초대 피크민 출시<br /><span class="en" lang="en">NGC</span> 플랫폼에서 시작</span></div>
+          <div class="stat"><strong class="en" lang="en">6+</strong><span>본편·스핀오프·모바일을 포함한 주요 타이틀</span></div>
+          <div class="stat"><strong class="en" lang="en">500만+</strong><span>피크민 4 글로벌 판매 성과로 메이저 <span class="en" lang="en">IP</span>화</span></div>
+          <div class="stat"><strong class="en" lang="en">45→9위</strong><span>피크민 블룸 <span class="en" lang="en">WAU</span> 순위 급상승 흐름</span></div>
+        </div>
+      </aside>
+    </div>
+  </header>
+
+  <main id="main">
+    <section id="history">
+      <div class="section-title">
+        <h2>시리즈 출시 역사</h2>
+        <p>2001년 전략 퍼즐 게임으로 출발해 2023년 피크민 4에서 대중적 확장성을 확보했습니다.</p>
+      </div>
+      <div class="card canvas-card">
+        <canvas id="timelineCanvas" height="360" aria-label="피크민 시리즈 출시 타임라인"></canvas>
+        <div class="legend">
+          <span><i class="dot" style="background:#D63D3D"></i>초기 본편</span>
+          <span><i class="dot" style="background:#246BEB"></i>플랫폼 확장</span>
+          <span><i class="dot" style="background:#228738"></i>대중화·모바일</span>
+          <span><i class="dot" style="background:#6D47B8"></i>최신 흥행작</span>
+        </div>
+        <div class="timeline-note"><span class="en" lang="en">Canvas</span>로 각 타이틀의 출시 연도와 핵심 변화를 타임라인 형태로 시각화했습니다.</div>
+      </div>
+    </section>
+
+    <section id="value">
+      <div class="section-title">
+        <h2>원작 피크민의 핵심 매력</h2>
+        <p>단순한 귀여움이 아니라 계획, 분업, 감정적 유대, 레벨 디자인이 결합된 전략 게임입니다.</p>
+      </div>
+      <div class="grid three">
+        <article class="card"><div class="tag">① <span class="en" lang="en">RTS & Puzzle</span></div><h3>계획과 효율의 미학</h3><p>인게임의 제한된 하루 안에서 자원을 배분하고 동선을 최적화해야 합니다. 교량 건설, 전투, 운반을 동시에 지휘하는 멀티태스킹이 핵심입니다.</p></article>
+        <article class="card"><div class="tag">② 캐릭터 유대</div><h3>연약하지만 충직한 동료</h3><p>피크민은 플레이어를 따르지만 매우 연약합니다. 실수로 죽게 되었을 때 느껴지는 죄책감과 보호 본능이 강한 몰입감을 만듭니다.</p></article>
+        <article class="card"><div class="tag">③ 미시 세계</div><h3>일상의 거대한 모험화</h3><p>정원, 놀이터, 거실 같은 평범한 공간이 피크민의 시점에서는 거대한 던전으로 재탄생합니다. 새로운 피크민을 얻을수록 맵 개척의 성취감이 커집니다.</p></article>
+      </div>
+    </section>
+
+    <section id="types">
+      <div class="section-title">
+        <h2>피크민 속성 카드</h2>
+        <p>각 피크민은 고유 능력을 가지고 있어 상황별 조합과 운용 전략이 중요합니다.</p>
+      </div>
+      <div class="card">
+        <div class="pikmin-types">
+          <div class="type"><span class="emoji">🔴</span><strong>빨강</strong><small>불 면역<br />전투력 중심</small></div>
+          <div class="type"><span class="emoji">🟡</span><strong>노랑</strong><small>전기 대응<br />높이 던지기</small></div>
+          <div class="type"><span class="emoji">🔵</span><strong>파랑</strong><small>물속 생존<br />수중 활동</small></div>
+          <div class="type"><span class="emoji">🟣</span><strong>보라</strong><small>괴력<br />무거운 운반</small></div>
+          <div class="type"><span class="emoji">⚪</span><strong>하양</strong><small>독성<br />특수 탐색</small></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="bloom">
+      <div class="section-title">
+        <h2>피크민 블룸 역주행 요인</h2>
+        <p>헬시플레저, 무해력, <span class="en" lang="en">SNS</span> 공유 문화가 맞물리며 모바일 <span class="en" lang="en">AR</span> 게임으로 재부상했습니다.</p>
+      </div>
+      <div class="grid two">
+        <div class="card canvas-card"><canvas id="trendCanvas" height="360" aria-label="피크민 블룸 트렌드 적합도 레이더 차트"></canvas><div class="timeline-note">트렌드 적합도를 레이더 차트 형태로 표현했습니다.</div></div>
+        <article class="card"><h3>트렌드 해석</h3><ul><li><b>헬시플레저:</b> 걷기와 산책을 꽃길 만들기라는 시각적 보상으로 전환했습니다.</li><li><b>무해력:</b> 경쟁·패배 스트레스 없이 힐링 감성을 제공합니다.</li><li><b><span class="en" lang="en">SNS</span> 바이럴:</b> 데코 피크민, 지역 엽서, 인증 문화가 신규 유저 유입을 촉진했습니다.</li></ul></article>
+      </div>
+    </section>
+
+    <section id="guide">
+      <div class="section-title">
+        <h2>신규 유저 입문 가이드</h2>
+        <p>스토리 연계성이 낮아 어떤 타이틀로도 입문 가능하지만, 편의성과 난이도 차이가 큽니다.</p>
+      </div>
+      <div class="guide">
+        <article class="card guide-item"><div class="rank">추천 입문작</div><h3>피크민 4</h3><p>최신 그래픽, 높은 접근성, <span class="en" lang="en">QoL</span> 개선, 무료 데모 덕분에 가장 편하게 시작할 수 있는 타이틀입니다.</p></article>
+        <article class="card guide-item"><div class="rank">중급자 코스</div><h3>피크민 3 / 3 디럭스</h3><p>조작감과 시스템 완성도가 높으며, 전략성과 난이도의 균형이 좋은 편입니다.</p></article>
+        <article class="card guide-item"><div class="rank">레트로 도전</div><h3>피크민 1 & 2</h3><p>초기작 특유의 조작 스트레스와 높은 난이도가 있어 하드코어 유저에게 적합합니다.</p></article>
+      </div>
+    </section>
+
+    <section class="conclusion">
+      <h2>결론 및 <span class="en" lang="en">IP</span> 가치</h2>
+      <p>피크민은 귀여운 캐릭터성에 전략 게임의 깊이를 결합한 독창적 <span class="en" lang="en">IP</span>입니다. 최근 피크민 4의 흥행과 피크민 블룸의 역주행은 피크민이 마니아 <span class="en" lang="en">IP</span>를 넘어 일상 침투형 브랜드로 확장될 수 있음을 보여줍니다.</p>
+      <div class="conclusion-grid">
+        <div class="conclusion-item"><strong>콘솔 흥행</strong><span>피크민 4는 시리즈 최고 수준의 대중성과 판매 성과를 기록했습니다.</span></div>
+        <div class="conclusion-item"><strong>현실 확장성</strong><span>걷기, 장소, 엽서 등 현실 경험과 자연스럽게 연결됩니다.</span></div>
+        <div class="conclusion-item"><strong>마케팅 레퍼런스</strong><span>고자극 피로 시대에 무해한 감성 바이럴의 좋은 사례가 됩니다.</span></div>
+      </div>
+    </section>
+  </main>
+
+  <footer><span class="en" lang="en">Visualized with HTML Canvas · KRDS Style · Korean: Pretendard · English: Google Sans Flex</span></footer>
+
+  <script>
+    const koFont = "'Pretendard', sans-serif";
+    const enFont = "'Google Sans Flex', sans-serif";
+    const series = [
+      { title: "피크민 1", year: 2001, platform: "NGC", desc: "30일 제한 · 기본 3색", color: "#D63D3D" },
+      { title: "피크민 2", year: 2004, platform: "NGC", desc: "보라/하양 · 동굴", color: "#D63D3D" },
+      { title: "피크민 3", year: 2013, platform: "Wii U", desc: "바위/날개 · 3인 지휘", color: "#246BEB" },
+      { title: "헤이! 피크민", year: 2017, platform: "3DS", desc: "횡스크롤 스핀오프", color: "#246BEB" },
+      { title: "피크민 블룸", year: 2021, platform: "Mobile", desc: "걷기 기반 AR", color: "#228738" },
+      { title: "피크민 4", year: 2023, platform: "Switch", desc: "와치 · QoL · 최고 흥행", color: "#6D47B8" }
+    ];
+    function setupCanvas(canvas) {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      const cssHeight = Number(canvas.getAttribute("height"));
+      canvas.width = Math.max(1, rect.width) * dpr;
+      canvas.height = cssHeight * dpr;
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w: rect.width, h: cssHeight };
+    }
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+    function drawTimeline() {
+      const canvas = document.getElementById("timelineCanvas");
+      const { ctx, w, h } = setupCanvas(canvas);
+      ctx.clearRect(0, 0, w, h);
+      const startX = 56, endX = w - 56, baseY = h * 0.49, minYear = 2001, maxYear = 2023;
+      ctx.strokeStyle = "rgba(0, 54, 117, 0.18)";
+      ctx.lineWidth = 4;
+      ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(startX, baseY); ctx.lineTo(endX, baseY); ctx.stroke();
+      for (let y = 2001; y <= 2023; y += 5) {
+        const x = startX + ((y - minYear) / (maxYear - minYear)) * (endX - startX);
+        ctx.fillStyle = "rgba(29, 29, 29, 0.58)";
+        ctx.font = `500 12px ${enFont}`;
+        ctx.textAlign = "center";
+        ctx.fillText(y, x, baseY + 42);
+        ctx.strokeStyle = "rgba(29, 29, 29, 0.14)";
+        ctx.beginPath(); ctx.moveTo(x, baseY - 8); ctx.lineTo(x, baseY + 8); ctx.stroke();
+      }
+      series.forEach((item, index) => {
+        const x = startX + ((item.year - minYear) / (maxYear - minYear)) * (endX - startX);
+        const top = index % 2 === 0;
+        const cardW = Math.min(178, Math.max(136, w * 0.18));
+        const cardH = 84;
+        const cardX = Math.min(Math.max(x - cardW / 2, 12), w - cardW - 12);
+        const cardY = top ? 24 : h - cardH - 24;
+        ctx.strokeStyle = "rgba(0, 54, 117, 0.20)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(x, baseY); ctx.lineTo(x, top ? cardY + cardH : cardY); ctx.stroke();
+        ctx.fillStyle = "#FFFFFF"; ctx.beginPath(); ctx.arc(x, baseY, 13, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = item.color; ctx.beginPath(); ctx.arc(x, baseY, 8, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#FFFFFF"; roundRect(ctx, cardX, cardY, cardW, cardH, 16); ctx.fill();
+        ctx.strokeStyle = "rgba(216,216,216,0.95)"; ctx.stroke();
+        ctx.fillStyle = item.color; ctx.font = `700 13px ${enFont}`; ctx.textAlign = "left"; ctx.fillText(item.year + " · " + item.platform, cardX + 14, cardY + 23);
+        ctx.fillStyle = "#1D1D1D"; ctx.font = `800 15px ${koFont}`; ctx.fillText(item.title, cardX + 14, cardY + 46);
+        ctx.fillStyle = "rgba(85,85,85,0.95)"; ctx.font = `500 12px ${koFont}`; ctx.fillText(item.desc, cardX + 14, cardY + 67);
+      });
+    }
+    function drawTrendRadar() {
+      const canvas = document.getElementById("trendCanvas");
+      const { ctx, w, h } = setupCanvas(canvas);
+      ctx.clearRect(0, 0, w, h);
+      const labels = ["헬시플레저", "무해력", "SNS 공유", "수집 재미", "접근성"];
+      const values = [0.92, 0.96, 0.88, 0.82, 0.78];
+      const cx = w / 2, cy = h / 2 + 12, radius = Math.min(w, h) * 0.31, sides = labels.length;
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      for (let level = 5; level >= 1; level--) {
+        const r = radius * level / 5;
+        ctx.beginPath();
+        for (let i = 0; i < sides; i++) {
+          const angle = -Math.PI / 2 + i * 2 * Math.PI / sides;
+          const x = cx + Math.cos(angle) * r, y = cy + Math.sin(angle) * r;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.fillStyle = level % 2 === 0 ? "rgba(36,107,235,0.045)" : "rgba(34,135,56,0.035)";
+        ctx.fill();
+        ctx.strokeStyle = "rgba(0,54,117,0.13)";
+        ctx.stroke();
+      }
+      for (let i = 0; i < sides; i++) {
+        const angle = -Math.PI / 2 + i * 2 * Math.PI / sides;
+        ctx.strokeStyle = "rgba(0,54,117,0.13)";
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(angle) * radius, cy + Math.sin(angle) * radius); ctx.stroke();
+        const lx = cx + Math.cos(angle) * (radius + 36), ly = cy + Math.sin(angle) * (radius + 36);
+        ctx.fillStyle = "#555555";
+        ctx.font = i === 2 ? `700 13px ${enFont}` : `700 13px ${koFont}`;
+        ctx.fillText(labels[i], lx, ly);
+      }
+      ctx.beginPath();
+      values.forEach((value, i) => {
+        const angle = -Math.PI / 2 + i * 2 * Math.PI / sides;
+        const x = cx + Math.cos(angle) * radius * value, y = cy + Math.sin(angle) * radius * value;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.closePath();
+      ctx.fillStyle = "rgba(36,107,235,0.22)"; ctx.fill();
+      ctx.strokeStyle = "#246BEB"; ctx.lineWidth = 3; ctx.stroke();
+      values.forEach((value, i) => {
+        const angle = -Math.PI / 2 + i * 2 * Math.PI / sides;
+        const x = cx + Math.cos(angle) * radius * value, y = cy + Math.sin(angle) * radius * value;
+        ctx.fillStyle = "#FFFFFF"; ctx.beginPath(); ctx.arc(x, y, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#246BEB"; ctx.lineWidth = 3; ctx.stroke();
+      });
+      ctx.fillStyle = "#1D1D1D"; ctx.font = `800 18px ${enFont}`; ctx.fillText("Pikmin Bloom Trend Fit", cx, 30);
+    }
+    function drawAll() { drawTimeline(); drawTrendRadar(); }
+    window.addEventListener("resize", drawAll);
+    window.addEventListener("load", () => {
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawAll);
+      else drawAll();
+    });
+  </script>
+</body>
+</html>
